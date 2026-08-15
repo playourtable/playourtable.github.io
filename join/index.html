@@ -16,12 +16,18 @@
   h1 { font-size: 1.35rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
   p  { margin: .4rem 0; line-height: 1.6; opacity: .85; font-size: .95rem; }
   .code {
-    margin: 1.4rem 0; padding: 1rem 1.1rem; border-radius: 12px;
+    margin: 1.2rem 0; padding: 1rem 1.1rem; border-radius: 12px;
     background: rgba(255,255,255,.08); border: 1px solid rgba(243,239,230,.18);
   }
   .code b { display: block; font-size: 1.5rem; letter-spacing: .12em; word-break: break-all; }
   .code span { display: block; font-size: .8rem; opacity: .7; margin-bottom: .35rem; }
-  .hint { font-size: .85rem; opacity: .6; margin-top: 1.6rem; }
+  .open {
+    display: block; margin: 1.2rem 0 .6rem; padding: .95rem 1rem;
+    border-radius: 12px; border: 0; width: 100%;
+    background: #d8b45a; color: #1a1408; font-size: 1.05rem; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+  .hint { font-size: .85rem; opacity: .6; margin-top: 1.4rem; }
 </style>
 </head>
 <body>
@@ -34,7 +40,21 @@
     <span>초대 코드</span><b id="code"></b>
   </div>
 
-  <p id="msg">앱이 설치돼 있으면 이 링크를 눌렀을 때 바로 열립니다.</p>
+  <!--
+    🔴 **이 버튼이 왜 필요한가** (사용자 실증 2026-08-15).
+
+       사용자: *"폴드에 앱이 있는데 왜 코드 화면이 나오고 앱이 안 열리지?"*
+       기기의 App Link 검증은 `verified` 였다. 그런데도 이 페이지가 보였다 —
+       **카카오톡 같은 메신저는 링크를 자기 인앱 브라우저로 연다.**
+       인앱 웹뷰는 App Link 를 따르지 않고 그냥 URL 을 그린다.
+
+    🔒 그래서 웹페이지 쪽에서 앱을 부를 길을 하나 준다.
+    🚫 자동으로 튕기지 않는다 — 앱이 없는 사람에게는 오류 화면이 되고,
+       사용자가 누르지도 않았는데 화면이 바뀌는 것은 놀랍다.
+  -->
+  <a class="open" id="open" hidden>앱에서 열기</a>
+
+  <p id="msg">앱이 설치돼 있으면 위 버튼으로 바로 열립니다.</p>
   <p class="hint">앱이 없다면 먼저 설치한 뒤, 위 코드로 참가하면 됩니다.</p>
 </main>
 <script>
@@ -45,6 +65,20 @@
   if (code) {
     document.getElementById('code').textContent = code;
     document.getElementById('box').hidden = false;
+
+    // 🔒 `intent://` 는 인앱 웹뷰에서도 앱을 부를 수 있는 안드로이드 표준 형식이다.
+    //    🚫 `S.browser_fallback_url` 을 걸지 않는다 — 이 페이지로 되돌아오면
+    //       "눌렀는데 제자리" 가 되어 무엇이 잘못됐는지 더 알기 어려워진다.
+    var e = encodeURIComponent(code);
+    var btn = document.getElementById('open');
+    btn.href = 'intent://join?code=' + e +
+               '#Intent;scheme=ourtable;package=com.ourtable.client;end';
+    btn.hidden = false;
+
+    // 🔒 iOS·PC 등 intent 를 모르는 곳에서는 커스텀 scheme 을 그대로 준다
+    if (!/android/i.test(navigator.userAgent)) {
+      btn.href = 'ourtable://join?code=' + e;
+    }
   } else {
     document.getElementById('msg').textContent = '초대 코드가 없는 주소입니다.';
   }
