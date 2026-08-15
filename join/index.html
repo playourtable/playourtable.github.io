@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OurTable 초대</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #0f2f22; color: #f3efe6;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    padding: 24px;
+  }
+  main { max-width: 26rem; width: 100%; text-align: center; }
+  h1 { font-size: 1.35rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  p  { margin: .4rem 0; line-height: 1.6; opacity: .85; font-size: .95rem; }
+  .code {
+    margin: 1.4rem 0; padding: 1rem 1.1rem; border-radius: 12px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(243,239,230,.18);
+  }
+  .code b { display: block; font-size: 1.5rem; letter-spacing: .12em; word-break: break-all; }
+  .code span { display: block; font-size: .8rem; opacity: .7; margin-bottom: .35rem; }
+  .hint { font-size: .85rem; opacity: .6; margin-top: 1.6rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OurTable 초대</h1>
+  <p>친구들이 실제로 쓰던 규칙으로 치는 카드 테이블입니다.</p>
+
+  <!-- 🔒 코드는 주소에서만 읽는다. 🚫 어디로도 보내지 않는다 -->
+  <div class="code" id="box" hidden>
+    <span>초대 코드</span><b id="code"></b>
+  </div>
+
+  <p id="msg">앱이 설치돼 있으면 이 링크를 눌렀을 때 바로 열립니다.</p>
+  <p class="hint">앱이 없다면 먼저 설치한 뒤, 위 코드로 참가하면 됩니다.</p>
+</main>
+<script>
+  // 🔒 이 페이지는 **아무것도 판단하지 않는다.** 방이 있는지, 들어갈 수 있는지는
+  //    전부 OurTable 서버가 답한다. 여기는 코드를 보여 주는 얇은 진입점일 뿐이다.
+  // 🚫 코드를 어디로도 전송하지 않는다 — 네트워크 호출이 없다.
+  var code = new URLSearchParams(location.search).get('code');
+  if (code) {
+    document.getElementById('code').textContent = code;
+    document.getElementById('box').hidden = false;
+  } else {
+    document.getElementById('msg').textContent = '초대 코드가 없는 주소입니다.';
+  }
+</script>
+</body>
+</html>

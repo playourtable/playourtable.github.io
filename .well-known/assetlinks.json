@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ourtable.client",
+      "sha256_cert_fingerprints": [
+        "D5:3E:9D:4F:EC:CF:75:CE:21:0B:63:DC:4E:C1:A1:D8:70:70:CE:B2:46:30:6D:A0:7B:D7:FE:91:F3:DA:9D:6C"
+      ]
+    }
+  }
+]
